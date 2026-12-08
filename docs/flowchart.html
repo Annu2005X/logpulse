@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>LogPulse · How Day 1 works</title>
+<style>
+@font-face {font-family:"Plex"; src:url("../app/static/fonts/plex-sans-400.woff2") format("woff2"); font-weight:400;}
+@font-face {font-family:"Plex"; src:url("../app/static/fonts/plex-sans-500.woff2") format("woff2"); font-weight:500;}
+@font-face {font-family:"Plex"; src:url("../app/static/fonts/plex-sans-700.woff2") format("woff2"); font-weight:700;}
+@font-face {font-family:"PlexMono"; src:url("../app/static/fonts/plex-mono-400.woff2") format("woff2"); font-weight:400;}
+* {box-sizing:border-box; margin:0;}
+body {background:#fff; font-family:"Plex", "Segoe UI", Arial, sans-serif; color:#000;}
+.canvas {position:relative; width:1600px; height:940px; background:#fff; overflow:hidden;}
+.stripe {position:absolute; top:0; left:0; right:0; height:8px; background:url("../app/static/stripe.png") center / 100% 100% no-repeat;}
+.logo {position:absolute; top:34px; left:60px; height:40px;}
+.title {position:absolute; top:34px; left:290px; font-size:30px; font-weight:700; letter-spacing:-.01em; line-height:40px;}
+.subtitle {position:absolute; top:40px; right:60px; font-size:17px; color:#4c5257; line-height:32px;}
+
+.band {position:absolute; left:40px; right:40px; height:310px;}
+.band.m1 {top:108px; background:#eff1f2;}
+.band.m2 {top:468px; background:#e3eff7;}
+.band .lab {position:absolute; top:14px; left:20px; font-size:20px; font-weight:700;}
+.band .lab span {font-weight:400; color:#4c5257; font-size:16px; margin-left:10px;}
+
+.box {position:absolute; width:270px; height:224px; background:#fff; border:1px solid #d6dadd; padding:16px 16px 14px;}
+.m1b {border-top:5px solid #000;}
+.m2b {border-top:5px solid #007bc0;}
+.n {display:inline-flex; width:28px; height:28px; background:#000; color:#fff; font-weight:700; font-size:15px;
+    align-items:center; justify-content:center; margin-right:10px; vertical-align:middle;}
+.m2b .n {background:#007bc0;}
+.h {font-size:19px; font-weight:700; line-height:1.25; display:flex; align-items:center;}
+.d {font-size:15px; color:#2e3033; line-height:1.45; margin-top:10px;}
+.ex {font-family:"PlexMono", Consolas, monospace; font-size:12.5px; background:#eff1f2; padding:7px 9px; margin-top:10px; line-height:1.5; color:#000;}
+.m2b .ex {background:#e3eff7;}
+.big {position:absolute; left:16px; right:16px; bottom:12px; font-size:14px; color:#007bc0; font-weight:700;}
+.m1b .big {color:#000;}
+.det {margin-top:10px; font-size:14px; line-height:1.4;}
+.det div {display:flex; gap:8px; padding:3px 0; border-bottom:1px solid #eceef0;}
+.det b {width:78px; flex:none; font-weight:700;}
+.result {background:#2e3033; border:0; border-top:5px solid #2e3033; color:#fff;}
+.result .d {color:#e0e2e5;}
+.result .n {background:#fff; color:#000;}
+.result ul {margin-top:12px; padding-left:18px; font-size:15px; line-height:1.6; color:#fff;}
+
+svg.arrows {position:absolute; inset:0; pointer-events:none;}
+.foot {position:absolute; left:40px; right:40px; top:808px; height:100px; display:grid; grid-template-columns:1fr 1fr 1.1fr; gap:0;
+       border-top:2px solid #000;}
+.foot > div {padding:16px 20px 0 0;}
+.foot .k {font-size:15px; color:#4c5257;}
+.foot .v {font-size:22px; font-weight:700; margin-top:4px; line-height:1.3;}
+.foot .v span {color:#007bc0;}
+</style>
+</head>
+<body>
+<div class="canvas">
+  <div class="stripe"></div>
+  <img class="logo" src="../app/static/logo.png" alt="LogPulse">
+  <div class="title">How LogPulse works · Day 1</div>
+  <div class="subtitle">Read the flow left to right, top row then bottom row</div>
+
+  <!-- M1 -->
+  <div class="band m1"><div class="lab">Milestone 1 · Understand the logs<span>turn messy text into countable data</span></div></div>
+
+  <div class="box m1b" style="left:60px; top:172px">
+    <div class="h"><span class="n">1</span>Raw logs come in</div>
+    <div class="d">Text files the system writes, one line per event.</div>
+    <div class="ex">... KERNEL INFO generating core.304</div>
+    <div class="big">BGL 4.7M lines · OpenStack 208k</div>
+  </div>
+  <div class="box m1b" style="left:368px; top:172px">
+    <div class="h"><span class="n">2</span>Split into fields</div>
+    <div class="d">Cut every line into labelled boxes, like filling in a form.</div>
+    <div class="ex">time · machine · service<br>level · message</div>
+    <div class="big">100% of lines parsed</div>
+  </div>
+  <div class="box m1b" style="left:676px; top:172px">
+    <div class="h"><span class="n">3</span>Hide private data</div>
+    <div class="d">IP addresses, user names and passwords are blanked out before storing.</div>
+    <div class="ex">10.11.10.1 → &lt;IP&gt;<br>user=alice → &lt;USER&gt;</div>
+    <div class="big">Privacy by design</div>
+  </div>
+  <div class="box m1b" style="left:984px; top:172px">
+    <div class="h"><span class="n">4</span>Sort into event types</div>
+    <div class="d">Same sentence with a different number = same type. Done by Drain3.</div>
+    <div class="ex">core.304, core.17<br>→ core.&lt;NUM&gt;</div>
+    <div class="big">528 types · 99% accurate</div>
+  </div>
+  <div class="box m1b" style="left:1292px; top:172px">
+    <div class="h"><span class="n">5</span>Learn what normal is</div>
+    <div class="d">Count every type in every 5-minute window.</div>
+    <div class="ex">errors · volume · latency<br>memory · disk · new types</div>
+    <div class="big">= the baseline</div>
+  </div>
+
+  <!-- M2 -->
+  <div class="band m2"><div class="lab">Milestone 2 · Find the problems<span>Log Analysis Agent: compare every window with normal</span></div></div>
+
+  <div class="box m2b" style="left:60px; top:532px">
+    <div class="h"><span class="n">6</span>Four checks</div>
+    <div class="d" style="margin-top:6px">Run on every 5-minute window.</div>
+    <div class="det" style="margin-top:6px">
+      <div><b>Spike</b>far above normal?</div>
+      <div><b>New</b>never seen before?</div>
+      <div><b>Odd mix</b>strange combination?</div>
+      <div><b>Rare error</b>unusual error?</div>
+    </div>
+  </div>
+  <div class="box m2b" style="left:368px; top:532px">
+    <div class="h"><span class="n">7</span>One score → alarm</div>
+    <div class="d">The four checks add up to one score. Above the line = alarm.</div>
+    <svg width="236" height="78" style="margin-top:8px; display:block">
+      <rect x="0" y="0" width="236" height="78" fill="#e3eff7"/>
+      <line x1="6" y1="34" x2="230" y2="34" stroke="#4c5257" stroke-width="1.5" stroke-dasharray="5 4"/>
+      <text x="230" y="28" text-anchor="end" font-size="11" fill="#4c5257" font-family="Plex, Arial">alarm line</text>
+      <polyline fill="none" stroke="#007bc0" stroke-width="2.5" stroke-linejoin="round"
+        points="6,66 28,62 50,64 72,58 94,63 116,60 134,14 150,22 166,61 188,63 210,59 230,62"/>
+      <circle cx="134" cy="14" r="5" fill="#c8001a"/>
+    </svg>
+  </div>
+  <div class="box m2b" style="left:676px; top:532px">
+    <div class="h"><span class="n">8</span>Explain it</div>
+    <div class="d">Every alarm says what happened, where, and shows the log lines.</div>
+    <div class="ex">Fatal lines: 195<br>normally 0 · rack R36</div>
+    <div class="big">No black box</div>
+  </div>
+  <div class="box m2b" style="left:984px; top:532px">
+    <div class="h"><span class="n">9</span>Warn early</div>
+    <div class="d">Messages that tend to show up before trouble, tested on new data.</div>
+    <div class="ex">“link card not functional”<br>→ 2.6× risk, ~35 min ahead</div>
+  </div>
+  <div class="box result" style="left:1292px; top:532px">
+    <div class="h"><span class="n">10</span>Results</div>
+    <ul>
+      <li>Dashboard (5 pages)</li>
+      <li>Day 1 report</li>
+      <li>Files for the Day 2 agents: correlate, predict, advise</li>
+    </ul>
+  </div>
+
+  <!-- arrows -->
+  <svg class="arrows" width="1600" height="940">
+    <defs>
+      <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+        <path d="M0,0 L10,5 L0,10 z" fill="#000"/></marker>
+      <marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+        <path d="M0,0 L10,5 L0,10 z" fill="#007bc0"/></marker>
+    </defs>
+    <g stroke="#000" stroke-width="2.5" marker-end="url(#a)">
+      <line x1="332" y1="284" x2="366" y2="284"/>
+      <line x1="640" y1="284" x2="674" y2="284"/>
+      <line x1="948" y1="284" x2="982" y2="284"/>
+      <line x1="1256" y1="284" x2="1290" y2="284"/>
+    </g>
+    <!-- M1 -> M2 return path -->
+    <path d="M1427,398 V440 H22 V644 H58" fill="none" stroke="#007bc0" stroke-width="2.5" marker-end="url(#b)"/>
+    <rect x="610" y="428" width="380" height="24" fill="#fff"/>
+    <text x="800" y="445" text-anchor="middle" font-size="15" font-weight="700" fill="#007bc0" font-family="Plex, Arial">baseline + event types feed the detectors</text>
+    <g stroke="#007bc0" stroke-width="2.5" marker-end="url(#b)">
+      <line x1="332" y1="644" x2="366" y2="644"/>
+      <line x1="640" y1="644" x2="674" y2="644"/>
+      <line x1="948" y1="644" x2="982" y2="644"/>
+      <line x1="1256" y1="644" x2="1290" y2="644"/>
+    </g>
+  </svg>
+
+  <!-- outcome -->
+  <div class="foot">
+    <div><div class="k">BGL supercomputer · tested on 150 unseen days</div>
+      <div class="v"><span>98%</span> of incidents caught<br><span>59%</span> fewer false alarms</div></div>
+    <div><div class="k">OpenStack cloud · faults with zero error messages</div>
+      <div class="v"><span>4 of 4</span> faulty VMs found<br><span>1</span> false alarm in 198</div></div>
+    <div><div class="k">Fair testing</div>
+      <div class="v" style="font-size:18px; font-weight:500; line-height:1.45">Incident labels are used only to grade the results, never to detect. Learned on the first 30% of time, scored on the rest.</div></div>
+  </div>
+</div>
+</body>
+</html>

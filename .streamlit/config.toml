@@ -1,0 +1,62 @@
+# LogPulse visual system: light corporate-industrial.
+# White canvas, grey content bands, square corners, one blue for actions and data,
+# the brand red only in the logo. Status colours are reserved for severity.
+
+[theme]
+base = "light"
+primaryColor = "#007bc0"
+backgroundColor = "#ffffff"
+secondaryBackgroundColor = "#eff1f2"
+textColor = "#1a1c1d"
+linkColor = "#007bc0"
+borderColor = "#d6dadd"
+dataframeBorderColor = "#e0e2e5"
+dataframeHeaderBackgroundColor = "#f5f6f7"
+showWidgetBorder = true
+baseRadius = "0px"
+buttonRadius = "0px"
+font = "IBM Plex Sans, Segoe UI, system-ui, sans-serif"
+codeFont = "IBM Plex Mono, Consolas, monospace"
+headingFont = "IBM Plex Sans, Segoe UI, system-ui, sans-serif"
+headingFontWeights = [600, 600, 600, 600, 600, 600]
+chartCategoricalColors = ["#007bc0", "#71767c", "#00884a", "#e6a800", "#9e2896", "#18837e"]
+
+[[theme.fontFaces]]
+family = "IBM Plex Sans"
+url = "app/static/fonts/plex-sans-400.woff2"
+weight = 400
+
+[[theme.fontFaces]]
+family = "IBM Plex Sans"
+url = "app/static/fonts/plex-sans-500.woff2"
+weight = 500
+
+[[theme.fontFaces]]
+family = "IBM Plex Sans"
+url = "app/static/fonts/plex-sans-600.woff2"
+weight = 600
+
+[[theme.fontFaces]]
+family = "IBM Plex Sans"
+url = "app/static/fonts/plex-sans-700.woff2"
+weight = 700
+
+[[theme.fontFaces]]
+family = "IBM Plex Mono"
+url = "app/static/fonts/plex-mono-400.woff2"
+weight = 400
+
+[[theme.fontFaces]]
+family = "IBM Plex Mono"
+url = "app/static/fonts/plex-mono-500.woff2"
+weight = 500
+
+[server]
+headless = true
+enableStaticServing = true
+
+[client]
+toolbarMode = "viewer"
+
+[browser]
+gatherUsageStats = false

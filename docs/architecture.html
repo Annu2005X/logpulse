@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>LogPulse · Architecture</title>
+<style>
+@font-face {font-family:"Plex"; src:url("../app/static/fonts/plex-sans-400.woff2") format("woff2"); font-weight:400;}
+@font-face {font-family:"Plex"; src:url("../app/static/fonts/plex-sans-500.woff2") format("woff2"); font-weight:500;}
+@font-face {font-family:"Plex"; src:url("../app/static/fonts/plex-sans-700.woff2") format("woff2"); font-weight:700;}
+@font-face {font-family:"PlexMono"; src:url("../app/static/fonts/plex-mono-400.woff2") format("woff2"); font-weight:400;}
+* {box-sizing:border-box; margin:0; padding:0;}
+body {background:#fff; font-family:"Plex", "Segoe UI", Arial, sans-serif; color:#000;}
+.canvas {position:relative; width:1800px; height:1150px; background:#fff; overflow:hidden;}
+.stripe {position:absolute; top:0; left:0; right:0; height:8px; background:url("../app/static/stripe.png") center / 100% 100% no-repeat;}
+.logo {position:absolute; top:30px; left:40px; height:38px;}
+.title {position:absolute; top:30px; left:260px; font-size:28px; font-weight:700; line-height:38px;}
+.subtitle {position:absolute; top:34px; right:40px; font-size:16px; color:#4c5257; line-height:30px;}
+.mono {font-family:"PlexMono", Consolas, monospace;}
+
+.panel {position:absolute; top:134px; height:716px; background:#eff1f2; padding:0 0 12px;}
+.panel.m2 {background:#e3eff7;}
+.panel.ui {background:#2e3033; color:#fff;}
+.ph {padding:12px 14px 10px; border-top:5px solid #000;}
+.m2 .ph {border-top-color:#007bc0;}
+.ui .ph {border-top-color:#2e3033;}
+.ph .k {font-size:12.5px; color:#4c5257; font-weight:500; letter-spacing:.02em;}
+.ui .ph .k {color:#c1c7cc;}
+.ph .t {font-size:19px; font-weight:700; line-height:1.25; margin-top:2px;}
+.ph .f {font-family:"PlexMono", Consolas, monospace; font-size:12px; color:#4c5257; margin-top:3px;}
+.ui .ph .f {color:#c1c7cc;}
+
+.card {background:#fff; margin:8px 12px 0; padding:9px 11px; border:1px solid #d6dadd;}
+.card .t {font-size:14.5px; font-weight:700;}
+.card .d {font-size:12.5px; color:#2e3033; line-height:1.45; margin-top:3px;}
+.card.gt {border:1.5px dashed #c8001a; background:#fff7f8;}
+.card.gt .t {color:#a8001a;}
+.ui .card {background:#3b3e42; border-color:#4c5257; color:#fff;}
+.ui .card .d {color:#e0e2e5;}
+
+.row {display:grid; grid-template-columns:22px 1fr; gap:8px; background:#fff; margin:6px 12px 0; padding:7px 10px; border:1px solid #d6dadd;}
+.row .n {width:22px; height:22px; background:#000; color:#fff; font-size:12px; font-weight:700; display:flex; align-items:center; justify-content:center;}
+.m2 .row .n {background:#007bc0;}
+.row .t {font-size:13.5px; font-weight:700;}
+.row .t span {font-family:"PlexMono", Consolas, monospace; font-weight:400; font-size:11.5px; color:#4c5257; margin-left:6px;}
+.row .d {font-size:12.3px; color:#2e3033; line-height:1.4; margin-top:1px;}
+.row.eval {border:1.5px dashed #c8001a; background:#fff7f8;}
+.row.eval .n {background:#c8001a;}
+
+.files {background:#fff; margin:6px 12px 0; border:1px solid #d6dadd;}
+.files .fh {font-size:12px; font-weight:700; color:#4c5257; padding:7px 10px 3px;}
+.files div.f {display:flex; justify-content:space-between; gap:6px; padding:5px 10px; border-top:1px solid #eceef0; font-size:12.2px;}
+.files div.f b {font-family:"PlexMono", Consolas, monospace; font-weight:400; font-size:11.8px;}
+.files div.f span {color:#4c5257; text-align:right;}
+
+.det {display:grid; grid-template-columns:1fr 1fr; gap:6px; margin:6px 12px 0;}
+.det div {background:#fff; border:1px solid #d6dadd; border-top:3px solid #007bc0; padding:6px 8px;}
+.det b {font-size:13px; display:block;}
+.det span {font-size:11.8px; color:#2e3033; line-height:1.35; display:block; margin-top:1px;}
+
+.chips {position:absolute; left:12px; right:12px; bottom:12px; display:flex; flex-wrap:wrap; gap:5px;}
+.chip {font-size:11.5px; font-weight:500; padding:3px 7px; background:#fff; border:1px solid #c1c7cc;}
+.m2 .chip {border-color:#9cc6e2;}
+.ui .chip {background:transparent; border-color:#71767c; color:#fff;}
+
+.pages {display:grid; grid-template-columns:1fr; gap:4px; margin:6px 12px 0;}
+.pages div {background:#fff; color:#000; padding:5px 9px; font-size:12.5px; display:flex; justify-content:space-between;}
+.pages div b {font-weight:700;}
+.pages div span {color:#4c5257;}
+
+.day2 {position:absolute; left:320px; right:40px; top:915px; height:150px; border:2px dashed #9aa0a6; padding:10px 14px;}
+.day2 .lab {font-size:16px; font-weight:700;}
+.day2 .lab span {font-weight:400; color:#4c5257; font-size:14px; margin-left:8px;}
+.d2 {position:absolute; top:46px; width:300px; height:88px; border:1.5px dashed #71767c; background:#fafbfb; padding:8px 10px;}
+.d2 .t {font-size:14.5px; font-weight:700;}
+.d2.done {border:1px solid #d6dadd; border-top:4px solid #2e3033; background:#fff;}
+.d2 .o {font-family:"PlexMono", Consolas, monospace; font-size:11.5px; color:#007bc0; margin-top:3px;}
+.d2 .d {font-size:12.3px; color:#2e3033; line-height:1.4; margin-top:2px;}
+
+.legend {position:absolute; left:40px; right:40px; top:1090px; display:flex; gap:26px; align-items:center; font-size:13px; color:#2e3033;}
+.legend span {white-space:nowrap;}
+.legend i {display:inline-block; vertical-align:middle; margin-right:8px;}
+svg.arrows {position:absolute; inset:0; pointer-events:none;}
+.al {font-size:12.5px; font-weight:700; fill:#000; font-family:"Plex", Arial;}
+</style>
+</head>
+<body>
+<div class="canvas">
+  <div class="stripe"></div>
+  <img class="logo" src="../app/static/logo.png" alt="LogPulse">
+  <div class="title">Architecture · Milestones 1–4 built</div>
+  <div class="subtitle">Each agent reads the previous agent’s files and writes its own</div>
+
+  <!-- A: sources -->
+  <div class="panel" style="left:40px; width:240px">
+    <div class="ph"><div class="k">INPUT</div><div class="t">Data sources</div><div class="f">Loghub (public)</div></div>
+    <div class="card"><div class="t">BGL supercomputer</div>
+      <div class="d"><span class="mono">BGL.log</span><br>4,747,963 lines · 215 days<br>Components: KERNEL, APP, MMCS…<br>Loud failures: errors, crashes</div></div>
+    <div class="card"><div class="t">OpenStack cloud</div>
+      <div class="d">nova-api / compute / scheduler<br>2 healthy runs + 1 abnormal run<br>207,820 lines · latency, HTTP status<br>Silent failures: 4 slow VMs</div></div>
+    <div class="card"><div class="t">One adapter per dataset</div>
+      <div class="d">Never merged. Shared pipeline, separate baselines and evaluation.</div></div>
+    <div class="card gt"><div class="t">Incident labels</div>
+      <div class="d">Kept in separate columns (<span class="mono">label, is_alert, gt_*</span>). Used <b>only to grade</b>, never as an input to detection.</div></div>
+  </div>
+
+  <!-- B: Agent 1 -->
+  <div class="panel" style="left:320px; width:340px">
+    <div class="ph"><div class="k">AGENT 1 · MILESTONE 1</div><div class="t">Ingest and parse</div><div class="f">logpulse/pipeline.py</div></div>
+    <div class="row"><div class="n">1</div><div><div class="t">Ingest<span>ingest.py</span></div>
+      <div class="d">Regex adapter → one common schema: time, service, level, severity, entity, group, message (+ latency, status)</div></div></div>
+    <div class="row"><div class="n">2</div><div><div class="t">Mask private data<span>pii.py</span></div>
+      <div class="d">IP, email, user, password, account → &lt;IP&gt; &lt;USER&gt; &lt;SECRET&gt;…</div></div></div>
+    <div class="row"><div class="n">3</div><div><div class="t">Mine event types<span>templates.py</span></div>
+      <div class="d">Mask numbers/IDs → Drain3 clustering → keyword refinement. 4.7M lines → 528 types</div></div></div>
+    <div class="row"><div class="n">4</div><div><div class="t">Tag key events<span>taxonomy.py</span></div>
+      <div class="d">One category per template: crash, memory, network, timeout, restart…</div></div></div>
+    <div class="row"><div class="n">5</div><div><div class="t">Baseline metrics<span>metrics.py</span></div>
+      <div class="d">Per service × window (5 min BGL, 1 min OpenStack): volume, errors, latency p50/p95, HTTP 4xx/5xx, new types, memory/disk/vCPU</div></div></div>
+    <div class="row"><div class="n">6</div><div><div class="t">Profile and insights<span>profile.py</span></div>
+      <div class="d">Time range, services, automatic findings</div></div></div>
+    <div class="row"><div class="n">7</div><div><div class="t">Parsing accuracy<span>evaluate_parsing.py</span></div>
+      <div class="d">Grouping accuracy vs Loghub’s hand-labelled 2k: 99.45% BGL, 100% OpenStack</div></div></div>
+    <div class="chips"><span class="chip">Python</span><span class="chip">pandas</span><span class="chip">regex</span><span class="chip">Drain3</span><span class="chip">NumPy</span></div>
+  </div>
+
+  <!-- C: storage -->
+  <div class="panel" style="left:700px; width:250px">
+    <div class="ph"><div class="k">STORAGE</div><div class="t">Processed data</div><div class="f">data/processed/&lt;dataset&gt;/</div></div>
+    <div class="files"><div class="fh">Written by Agent 1</div>
+      <div class="f"><b>events.parquet</b><span>1 row per line</span></div>
+      <div class="f"><b>templates.parquet</b><span>event types</span></div>
+      <div class="f"><b>metrics.parquet</b><span>baselines</span></div>
+      <div class="f"><b>line_offsets.npz</b><span>raw line lookup</span></div>
+      <div class="f"><b>profile.json</b><span>profile</span></div>
+      <div class="f"><b>insights_m1.json</b><span>findings</span></div>
+      <div class="f"><b>parsing_eval.json</b><span>accuracy</span></div>
+    </div>
+    <div class="files" style="border-top:3px solid #007bc0"><div class="fh">Written by Agent 2</div>
+      <div class="f"><b>window_scores.parquet</b><span>scores</span></div>
+      <div class="f"><b>anomalies.json</b><span>episodes</span></div>
+      <div class="f"><b>instances.parquet</b><span>per VM</span></div>
+      <div class="f"><b>m2_report.json</b><span>evaluation</span></div>
+      <div class="f"><b>day1_summary.md</b><span>report</span></div>
+    </div>
+    <div class="chips"><span class="chip">Parquet (pyarrow)</span><span class="chip">JSON</span></div>
+  </div>
+
+  <!-- D: Agent 2 -->
+  <div class="panel m2" style="left:990px; width:370px">
+    <div class="ph"><div class="k">AGENT 2 · MILESTONE 2</div><div class="t">Log Analysis Agent</div><div class="f">logpulse/agents/log_analysis.py</div></div>
+    <div class="row"><div class="n">1</div><div><div class="t">Four detectors<span>detect.py · no labels</span></div></div></div>
+    <div class="det">
+      <div><b>Spike</b><span>robust z-score vs rolling median / IQR</span></div>
+      <div><b>New pattern</b><span>rare or never-seen event types</span></div>
+      <div><b>Odd mix</b><span>Isolation Forest on event-type counts</span></div>
+      <div><b>Rare error</b><span>errors that are rare in normal times</span></div>
+    </div>
+    <div class="row"><div class="n">2</div><div><div class="t">Score and threshold</div>
+      <div class="d">Sum of the four · threshold = 98th percentile of the learning period</div></div></div>
+    <div class="row"><div class="n">3</div><div><div class="t">Episodes and explanations</div>
+      <div class="d">Merge flagged windows · High / Medium / Low · plain-English summary + evidence</div></div></div>
+    <div class="row"><div class="n">4</div><div><div class="t">Per-VM check<span>instances.py</span></div>
+      <div class="d">Each VM’s start-up steps vs ~1,900 healthy VMs (OpenStack)</div></div></div>
+    <div class="row eval"><div class="n">5</div><div><div class="t">Grade and early warning<span>early_warning.py</span></div>
+      <div class="d">Reads labels: precision/recall/F1, incidents caught, warning patterns (learn on 30%, test on 70%)</div></div></div>
+    <div class="row"><div class="n">6</div><div><div class="t">Summary and hand-off<span>summary.py</span></div>
+      <div class="d">Day 1 report + files for Day 2 agents</div></div></div>
+    <div class="chips"><span class="chip">scikit-learn</span><span class="chip">NumPy</span><span class="chip">pandas</span><span class="chip">pytest · 44 tests (all)</span></div>
+  </div>
+
+  <!-- E: dashboard -->
+  <div class="panel ui" style="left:1400px; width:360px">
+    <div class="ph"><div class="k">PRESENTATION</div><div class="t">Dashboard</div><div class="f">dashboard.py · m2–m4_pages.py · ui.py</div></div>
+    <div class="card"><div class="t">Query layer</div><div class="d">DuckDB runs SQL directly on the Parquet files, cached per page. No database server.</div></div>
+    <div class="card"><div class="t">Web app and charts</div><div class="d">Streamlit (pure Python) · Plotly interactive charts · dataset switch</div></div>
+    <div class="pages">
+      <div><b>Overview</b><span>results at a glance</span></div>
+      <div><b>Logs</b><span>raw → fields → event type</span></div>
+      <div><b>Anomalies</b><span>what went wrong, why</span></div>
+      <div><b>Early warnings</b><span>signals before incidents</span></div>
+      <div><b>Incidents</b><span>timeline, root cause, actions</span></div>
+      <div><b>Risk &amp; actions</b><span>risk ahead, what to do</span></div>
+      <div><b>Advisor</b><span>replay + ask why / what to do</span></div>
+      <div><b>Report</b><span>summary + download</span></div>
+    </div>
+    <div class="chips"><span class="chip">Streamlit</span><span class="chip">DuckDB</span><span class="chip">Plotly</span></div>
+  </div>
+
+  <!-- Day 2 -->
+  <div class="day2">
+    <div class="lab">Day 2 · Milestones 3 and 4 built<span>starts from the hand-off files above</span></div>
+    <div class="d2 done" style="left:14px"><div class="t">Agent 3 · Correlation</div>
+      <div class="d">Links alerts sharing time + place or cause → incident timeline, root cause, context</div>
+      <div class="o">correlation.py → incidents.json</div></div>
+    <div class="d2 done" style="left:368px"><div class="t">Agent 4 · Prediction</div>
+      <div class="d">LightGBM retrained weekly (walk-forward); risk bands + SHAP reasons</div>
+      <div class="o">prediction.py → risk.parquet</div></div>
+    <div class="d2 done" style="left:722px"><div class="t">Agent 5 · Recommendation</div>
+      <div class="d">Playbook check→fix→prevent; confidence, impact, recovery from past incidents</div>
+      <div class="o">recommendation.py → actions.json</div></div>
+    <div class="d2 done" style="left:1076px"><div class="t">Agent 6 · Advisor (M4)</div>
+      <div class="d">Answers “why?” and “what should I do?” at any replay time; rules offline, Claude optional</div>
+      <div class="o">advisor.py → advisor_eval.json</div></div>
+  </div>
+
+  <!-- arrows -->
+  <svg class="arrows" width="1800" height="1150">
+    <defs>
+      <marker id="k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#000"/></marker>
+      <marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#007bc0"/></marker>
+      <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#c8001a"/></marker>
+      <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#71767c"/></marker>
+    </defs>
+    <!-- A -> B -->
+    <line x1="282" y1="300" x2="318" y2="300" stroke="#000" stroke-width="2.5" marker-end="url(#k)"/>
+    <!-- B -> C -->
+    <line x1="662" y1="300" x2="698" y2="300" stroke="#000" stroke-width="2.5" marker-end="url(#k)"/>
+    <!-- C -> D reads -->
+    <line x1="952" y1="270" x2="988" y2="270" stroke="#007bc0" stroke-width="2.5" marker-end="url(#b)"/>
+    <!-- D -> C writes -->
+    <line x1="988" y1="560" x2="952" y2="560" stroke="#007bc0" stroke-width="2.5" marker-end="url(#b)"/>
+    <!-- C -> E via DuckDB, over the top -->
+    <path d="M825,132 V112 H1580 V132" fill="none" stroke="#000" stroke-width="2.5" marker-end="url(#k)"/>
+    <rect x="1080" y="102" width="200" height="20" fill="#fff"/>
+    <text class="al" x="1180" y="117" text-anchor="middle">DuckDB SQL queries</text>
+    <!-- labels: grading only -->
+    <path d="M160,852 V884 H1175 V853" fill="none" stroke="#c8001a" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#r)"/>
+    <rect x="520" y="874" width="250" height="20" fill="#fff"/>
+    <text x="645" y="889" text-anchor="middle" font-size="12.5" font-weight="700" fill="#c8001a" font-family="Plex, Arial">labels → grading only</text>
+    <!-- C -> Day 2 hand-off -->
+    <line x1="825" y1="852" x2="825" y2="912" stroke="#000" stroke-width="2.5" marker-end="url(#k)"/>
+    <rect x="833" y="896" width="70" height="16" fill="#fff"/>
+    <text x="838" y="909" font-size="12" font-weight="700" fill="#4c5257" font-family="Plex, Arial">hand-off</text>
+    <!-- Day 2 chain -->
+    <g stroke="#000" stroke-width="2.5" marker-end="url(#k)">
+      <line x1="636" y1="1006" x2="686" y2="1006"/>
+      <line x1="990" y1="1006" x2="1040" y2="1006"/>
+    </g>
+    <line x1="1344" y1="1006" x2="1394" y2="1006" stroke="#2e3033" stroke-width="2" marker-end="url(#k)"/>
+  </svg>
+
+  <div class="legend">
+    <span><i style="width:30px;height:0;border-top:2.5px solid #000"></i>M1 data flow</span>
+    <span><i style="width:30px;height:0;border-top:2.5px solid #007bc0"></i>M2 data flow</span>
+    <span><i style="width:30px;height:0;border-top:2px dashed #c8001a"></i>labels: grading only</span>
+    <span><i style="width:24px;height:14px;border:1px solid #d6dadd;border-top:4px solid #2e3033"></i>M3–M4 built</span>
+    <span style="margin-left:auto; color:#4c5257">Run all: python -m logpulse.run --all  (pipeline → log_analysis → correlation → prediction → recommendation → advisor)</span>
+  </div>
+</div>
+</body>
+</html>

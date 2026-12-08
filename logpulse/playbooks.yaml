@@ -1,0 +1,109 @@
+# Remediation playbooks (Agent 5 - Recommendation).
+#
+# The action text is operator knowledge (stated openly as such). Everything around it -
+# which incident it applies to, where, confidence, impact and expected recovery time -
+# is filled in from the data by logpulse/agents/recommendation.py.
+#
+# Each action: step = check | fix | prevent ; type = a short verb family shown in the UI.
+# Placeholders are filled from the incident: {where} {rack} {midplane} {nodecard} {node}
+# {service} {vm} {pattern} {peer_services}. Missing values fall back to readable text.
+
+bgl:
+  network_error:
+    title: Network / I/O-node link problem
+    actions:
+      - {step: check,   type: inspect,  text: "Check the link and Ethernet status of the I/O node serving {where} (ciod / torus / tree errors)."}
+      - {step: fix,     type: restart,  text: "Restart the ciod I/O daemon on that I/O node and re-run the failed job; reseat the link card on {nodecard} if errors persist."}
+      - {step: prevent, type: reroute,  text: "Route new jobs away from midplane {midplane} until the link error count stays at zero."}
+  io_error:
+    title: File-system / mount failure
+    actions:
+      - {step: check,   type: inspect,  text: "Check that the shared file system is mounted and reachable from {where}."}
+      - {step: fix,     type: restart,  text: "Remount the file system on the affected I/O nodes and resubmit jobs that failed to load or read files."}
+      - {step: prevent, type: scale,    text: "Check file-server load; spread I/O-heavy jobs across more I/O nodes."}
+  memory_error:
+    title: Memory / cache error
+    actions:
+      - {step: check,   type: inspect,  text: "Check corrected and uncorrected ECC / parity counts on {node}."}
+      - {step: fix,     type: drain,    text: "Drain {node} (no new jobs) and restart the affected job on healthy nodes."}
+      - {step: prevent, type: replace,  text: "Schedule replacement of the memory on node card {nodecard} if the count keeps rising."}
+  crash_dump:
+    title: Node crash (machine check / core dump)
+    actions:
+      - {step: check,   type: inspect,  text: "Collect the core file and the register dump from {node} for the crash cause."}
+      - {step: fix,     type: restart,  text: "Restart the failed job on healthy nodes, excluding {node}."}
+      - {step: prevent, type: replace,  text: "If {node} crashes again, take node card {nodecard} out of service and check firmware."}
+  kernel_exception:
+    title: Kernel exception / panic
+    actions:
+      - {step: check,   type: inspect,  text: "Read the kernel panic / exception message on {node} ({pattern})."}
+      - {step: fix,     type: restart,  text: "Reboot {node} and restart the job on healthy nodes."}
+      - {step: prevent, type: update,   text: "Check the kernel / firmware level of rack {rack} against known issues."}
+  job_kill:
+    title: Jobs terminated
+    actions:
+      - {step: check,   type: inspect,  text: "Find which job was killed on {where} and whether it was a user cancel or a system kill."}
+      - {step: fix,     type: restart,  text: "Resubmit the job from its last checkpoint on healthy nodes."}
+      - {step: prevent, type: limit,    text: "If kills repeat, check job resource limits and the node health of rack {rack}."}
+  hardware:
+    title: Hardware health (power, fans, link chips)
+    actions:
+      - {step: check,   type: inspect,  text: "Check the power modules, fans and temperatures for rack {rack} / midplane {midplane}."}
+      - {step: fix,     type: drain,    text: "Move load off midplane {midplane} and open a service action for the failing part."}
+      - {step: prevent, type: replace,  text: "Replace the part named in the service action before returning {midplane} to service."}
+  timeout:
+    title: Unresponsive component (timeouts)
+    actions:
+      - {step: check,   type: inspect,  text: "Check whether {where} still answers the control system (console / heartbeat)."}
+      - {step: fix,     type: restart,  text: "Restart the unresponsive service or node; requeue jobs waiting on it."}
+      - {step: prevent, type: scale,    text: "If timeouts follow load peaks, add capacity or lower the job concurrency on rack {rack}."}
+  restart:
+    title: Unexpected restarts
+    actions:
+      - {step: check,   type: inspect,  text: "Check why {where} restarted (planned maintenance or crash)."}
+      - {step: fix,     type: verify,   text: "Confirm the node came back healthy before giving it new jobs."}
+      - {step: prevent, type: monitor,  text: "Watch rack {rack} for repeated restarts in the next hours."}
+  software_error:
+    title: Control-software error
+    actions:
+      - {step: check,   type: inspect,  text: "Read the error from {service} ({pattern})."}
+      - {step: fix,     type: restart,  text: "Restart the failing control service and retry the operation."}
+      - {step: prevent, type: update,   text: "Report the error to the software owner with the log lines attached."}
+  other:
+    title: Unclassified anomaly
+    actions:
+      - {step: check,   type: inspect,  text: "Review the peak log lines on {where}; the message type is not in the playbook yet."}
+      - {step: fix,     type: escalate, text: "Escalate to the system owner with the incident timeline."}
+      - {step: prevent, type: learn,    text: "Add this message type to the taxonomy so it is classified next time."}
+
+openstack:
+  vm_lifecycle:
+    title: Slow or stalled VM start-up
+    actions:
+      - {step: check,   type: inspect,  text: "Check the compute host for VM {vm}: image cache, disk I/O and hypervisor load (slow step: {pattern})."}
+      - {step: fix,     type: retry,    text: "Retry the boot of VM {vm} on another compute host."}
+      - {step: prevent, type: scale,    text: "If several VMs stall on the same host, add compute capacity or pre-cache the image."}
+  software_error:
+    title: Service error (traceback)
+    actions:
+      - {step: check,   type: inspect,  text: "Read the traceback in {service} ({pattern})."}
+      - {step: fix,     type: restart,  text: "Restart {service} if it keeps failing; retry the failed requests."}
+      - {step: prevent, type: update,   text: "Report the traceback to the service owner."}
+  auth:
+    title: Authentication / token problem
+    actions:
+      - {step: check,   type: inspect,  text: "Check keystone token validity and the service credentials used by {service}."}
+      - {step: fix,     type: restart,  text: "Refresh the token / restart {service} if authentication keeps failing."}
+      - {step: prevent, type: monitor,  text: "Alert on token expiry before it happens."}
+  api_latency:
+    title: API slow-down / unusual request mix
+    actions:
+      - {step: check,   type: inspect,  text: "Check {service} response times and the request queue; affected path: {peer_services}."}
+      - {step: fix,     type: clear,    text: "Clear stuck requests and restart {service} workers if latency stays high."}
+      - {step: prevent, type: scale,    text: "Scale out {service} workers if the slow-down follows request peaks."}
+  other:
+    title: Unclassified anomaly
+    actions:
+      - {step: check,   type: inspect,  text: "Review the peak log lines in {service}; the pattern is not in the playbook yet."}
+      - {step: fix,     type: escalate, text: "Escalate to the service owner with the incident timeline."}
+      - {step: prevent, type: learn,    text: "Add this pattern to the taxonomy so it is classified next time."}

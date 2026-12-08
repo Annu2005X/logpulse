@@ -1,0 +1,13 @@
+pandas>=3.0
+pyarrow>=18
+duckdb>=1.1
+drain3>=0.9.11
+scikit-learn>=1.5
+plotly>=5.24
+streamlit>=1.40
+requests>=2.32
+pytest>=8
+lightgbm>=4.5
+pyyaml>=6.0
+# Optional: Claude layer for the Advisor (falls back to the offline rules engine without it)
+# anthropic
