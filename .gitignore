@@ -1,0 +1,15 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Data: large raw logs and generated results (download / rebuild, see README)
+data/raw/
+data/processed/
+data/uploads/
+*.zip
+
+# Secrets, if ever added
+.env
+.streamlit/secrets.toml
